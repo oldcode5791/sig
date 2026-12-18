@@ -316,10 +316,11 @@ export function compileSignatureHtml(data: SignatureData, blockImages = false): 
   const radius = getBorderRadius(data.avatarShape, avatarW);
   const avatarHeightAttr = data.avatarShape === 'circle' ? ` height="${avatarW}"` : '';
 
+  const avatarMargin = data.layout === 'classic-left' ? 'margin:0 auto;' : '';
   const avatarImgHtml = hasAvatar
     ? blockImages
-      ? `<div style="width:${avatarW}px;height:${avatarW}px;border:1px dashed #94a3b8;border-radius:${radius};font-family:${font};font-size:10px;color:#64748b;text-align:center;line-height:${avatarW}px;overflow:hidden;">[Image: ${esc(data.companyName || data.fullName)}]</div>`
-      : `<img src="${esc(normalizeImageSrc(data.avatarUrl))}" alt="${esc(data.fullName || 'Logo')}" width="${avatarW}"${avatarHeightAttr} style="display:block;width:${avatarW}px;max-width:${avatarW}px;height:auto;border:0;border-radius:${radius};" />`
+      ? `<div style="width:${avatarW}px;height:${avatarW}px;${avatarMargin}border:1px dashed #94a3b8;border-radius:${radius};font-family:${font};font-size:10px;color:#64748b;text-align:center;line-height:${avatarW}px;overflow:hidden;">[Image: ${esc(data.companyName || data.fullName)}]</div>`
+      : `<img src="${esc(normalizeImageSrc(data.avatarUrl))}" alt="${esc(data.fullName || 'Logo')}" width="${avatarW}"${avatarHeightAttr} style="display:block;${avatarMargin}width:${avatarW}px;max-width:${avatarW}px;height:auto;border:0;border-radius:${radius};" />`
     : '';
 
   const identityBlock = `
@@ -351,13 +352,21 @@ export function compileSignatureHtml(data: SignatureData, blockImages = false): 
   let mainBody = '';
 
   if (data.layout === 'classic-left' && hasAvatar) {
+    // Isolate the two-column header in its own nested table so full-width
+    // colspan="2" rows below (quote, banner, disclaimer) cannot stretch the avatar cell.
     mainBody = `
       <tr>
-        <td valign="middle" style="vertical-align:middle;padding-right:16px;border-right:2px solid ${accent};">
-          ${avatarImgHtml}
-        </td>
-        <td valign="top" style="padding-left:16px;">
-          ${identityBlock}
+        <td colspan="2" style="padding:0;">
+          <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+            <tr>
+              <td width="${avatarW}" align="center" valign="middle" style="width:${avatarW}px;vertical-align:middle;padding-right:14px;border-right:2px solid ${accent};">
+                ${avatarImgHtml}
+              </td>
+              <td valign="top" style="padding-left:14px;">
+                ${identityBlock}
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
     `;

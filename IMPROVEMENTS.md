@@ -10,15 +10,19 @@ Repo: <https://github.com/oldcode5791/sig>
 
 ## Pending push
 
+### Tight classic-left avatar column — `v0.2.2`
+- Isolated the `classic-left` two-column header in a nested presentation `<table>` inside `<td colspan="2" style="padding:0;">` so full-width `colspan="2"` rows below (quote, banner, disclaimer) cannot stretch the avatar column in Gmail compose.
+- Locked the avatar `<td>` to `width="${avatarW}"` (`style="width:${avatarW}px;vertical-align:middle;padding-right:14px;..."`) with symmetric `14px` padding on both sides of the vertical divider, keeping `align="center"`, `valign="middle"`, and `display:block;margin:0 auto;` on the `classic-left` image.
+
+---
+
+## Done (pushed)
+
 ### Classic-left alignment & social badge icons — `v0.2.1`
 - Vertically centred the avatar/logo `<td>` in the `classic-left` layout (`valign="middle"` and `vertical-align:middle`) so it sits flush against the contact text column.
 - Generated 32×32 white transparent PNG social icons (`public/social-icons/{linkedin,github,x,bluesky}.png`) served over HTTPS from `https://sig.the-lal.net/social-icons/`.
 - Updated all four social badges in `src/utils/signatureCompiler.ts` to emit Outlook/Gmail-safe table cells with `width="12" height="12"`, `display:block;border:0`, descriptive `alt` text (`LinkedIn`, `GitHub`, `X`, `Bluesky`), `aria-label` / `title` on `<a>` tags, and clean text-only fallback when images are blocked.
 - Updated the LinkedIn field tooltip copy in `src/App.tsx`.
-
----
-
-## Done (pushed)
 
 ### Bluesky social badge — `v0.2.0`
 - Added `blueskyUrl` to `SignatureData` / `DEFAULT_SIGNATURE` (`src/utils/signatureCompiler.ts`), keeping older `localStorage` presets compatible via merge-on-load.
