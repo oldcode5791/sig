@@ -681,7 +681,7 @@ export function App() {
                 />
               </div>
 
-              <div className="border-t border-slate-800 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="border-t border-slate-800 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InputField
                   label="LinkedIn URL"
                   tooltip="Adds a crisp, text-based LinkedIn badge that never breaks when images are blocked."
@@ -702,6 +702,13 @@ export function App() {
                   value={data.xUrl}
                   onChange={(v) => updateField('xUrl', v)}
                   placeholder="x.com/..."
+                />
+                <InputField
+                  label="Bluesky"
+                  tooltip="Adds a clickable Bluesky profile badge. Paste a full bsky.app profile URL or a bare handle like @name.bsky.social."
+                  value={data.blueskyUrl ?? ''}
+                  onChange={(v) => updateField('blueskyUrl', v)}
+                  placeholder="@picard.bsky.social or bsky.app/profile/..."
                 />
               </div>
 

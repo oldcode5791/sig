@@ -8,6 +8,17 @@ Repo: <https://github.com/oldcode5791/sig>
 
 ---
 
+## Pending push
+
+### Bluesky social badge — `v0.2.0`
+- Added `blueskyUrl` to `SignatureData` / `DEFAULT_SIGNATURE` (`src/utils/signatureCompiler.ts`), keeping older `localStorage` presets compatible via merge-on-load.
+- Added `normalizeBlueskyUrl` accepting full `https://bsky.app/profile/...` URLs, scheme-less `bsky.app/...` URLs, bare handles (`@name.bsky.social` / custom domains), and ATProto DIDs while rejecting unsafe schemes (`javascript:`, `data:`, etc.).
+- Rendered the Bluesky pill badge using `#0070e0` so white 11px bold text meets WCAG AA contrast.
+- Updated Tab 3 (`3. Quote & Legal`) in `src/App.tsx` from a 3-column to a 2×2 social grid and added the `Bluesky` field with `InfoTooltip`.
+- Archived the implementation plan in `docs/plans/bluesky-support.md`.
+
+---
+
 ## Done (pushed)
 
 ### 1. Faithful preview — `76c4205`

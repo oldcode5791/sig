@@ -35,6 +35,7 @@ export interface SignatureData {
   linkedinUrl: string;
   githubUrl: string;
   xUrl: string;
+  blueskyUrl: string;
   quoteText: string;
   quoteAuthor: string;
   accentColor: string;
@@ -70,6 +71,7 @@ export const DEFAULT_SIGNATURE: SignatureData = {
   linkedinUrl: '',
   githubUrl: '',
   xUrl: '',
+  blueskyUrl: '',
   quoteText: 'Things are only impossible until they are not.',
   quoteAuthor: 'Capt. Jean-Luc Picard',
   accentColor: '#0284c7',
@@ -109,6 +111,44 @@ function normalizeUrl(url: string): string {
   if (!trimmed) return '';
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
+}
+
+/**
+ * Normalises a Bluesky profile input into a safe https://bsky.app/profile/... URL.
+ * Accepts full http(s):// URLs, scheme-less bsky.app/... URLs, bare handles
+ * (e.g. @name.bsky.social or custom domains), and ATProto DIDs.
+ * Rejects unsafe URI schemes (such as javascript: or data:) and malformed handles.
+ */
+function normalizeBlueskyUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  if (/^(https?:\/\/|bsky\.app\/)/i.test(trimmed)) {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return candidate;
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
+  // Reject explicit URI schemes other than ATProto did: identifiers.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^did:/i.test(trimmed)) {
+    return '';
+  }
+
+  const handle = trimmed.replace(/^@+/, '').replace(/\/+$/, '');
+  if (!handle || /[\s/]/.test(handle)) return '';
+
+  const isDid = /^did:[a-z]+:[a-zA-Z0-9._-]+$/.test(handle);
+  const isDomainHandle = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(handle);
+  if (!isDid && !isDomainHandle) return '';
+
+  return `https://bsky.app/profile/${handle}`;
 }
 
 /**
@@ -223,6 +263,10 @@ export function compileSignatureHtml(data: SignatureData, blockImages = false): 
   }
   if (data.xUrl.trim()) {
     socialBadges.push({ href: normalizeUrl(data.xUrl), label: 'X', bg: '#0f172a' });
+  }
+  const blueskyHref = normalizeBlueskyUrl(data.blueskyUrl ?? '');
+  if (blueskyHref) {
+    socialBadges.push({ href: blueskyHref, label: 'Bluesky', bg: '#0070e0' });
   }
 
   const socialHtml =
