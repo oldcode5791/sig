@@ -684,7 +684,7 @@ export function App() {
               <div className="border-t border-slate-800 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InputField
                   label="LinkedIn URL"
-                  tooltip="Adds a crisp, text-based LinkedIn badge that never breaks when images are blocked."
+                  tooltip="Adds a clickable LinkedIn badge with an icon and text fallback so it stays readable even when images are blocked."
                   value={data.linkedinUrl}
                   onChange={(v) => updateField('linkedinUrl', v)}
                   placeholder="linkedin.com/in/..."

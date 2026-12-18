@@ -10,16 +10,22 @@ Repo: <https://github.com/oldcode5791/sig>
 
 ## Pending push
 
+### Classic-left alignment & social badge icons — `v0.2.1`
+- Vertically centred the avatar/logo `<td>` in the `classic-left` layout (`valign="middle"` and `vertical-align:middle`) so it sits flush against the contact text column.
+- Generated 32×32 white transparent PNG social icons (`public/social-icons/{linkedin,github,x,bluesky}.png`) served over HTTPS from `https://sig.the-lal.net/social-icons/`.
+- Updated all four social badges in `src/utils/signatureCompiler.ts` to emit Outlook/Gmail-safe table cells with `width="12" height="12"`, `display:block;border:0`, descriptive `alt` text (`LinkedIn`, `GitHub`, `X`, `Bluesky`), `aria-label` / `title` on `<a>` tags, and clean text-only fallback when images are blocked.
+- Updated the LinkedIn field tooltip copy in `src/App.tsx`.
+
+---
+
+## Done (pushed)
+
 ### Bluesky social badge — `v0.2.0`
 - Added `blueskyUrl` to `SignatureData` / `DEFAULT_SIGNATURE` (`src/utils/signatureCompiler.ts`), keeping older `localStorage` presets compatible via merge-on-load.
 - Added `normalizeBlueskyUrl` accepting full `https://bsky.app/profile/...` URLs, scheme-less `bsky.app/...` URLs, bare handles (`@name.bsky.social` / custom domains), and ATProto DIDs while rejecting unsafe schemes (`javascript:`, `data:`, etc.).
 - Rendered the Bluesky pill badge using `#0070e0` so white 11px bold text meets WCAG AA contrast.
 - Updated Tab 3 (`3. Quote & Legal`) in `src/App.tsx` from a 3-column to a 2×2 social grid and added the `Bluesky` field with `InfoTooltip`.
 - Archived the implementation plan in `docs/plans/bluesky-support.md`.
-
----
-
-## Done (pushed)
 
 ### 1. Faithful preview — `76c4205`
 The compiled signature was injected into the app's own DOM, so Tailwind's

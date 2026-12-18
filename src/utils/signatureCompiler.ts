@@ -90,6 +90,12 @@ export const AVATAR_MIN_WIDTH = 48;
 export const AVATAR_MAX_WIDTH = 150;
 
 /**
+ * First-party HTTPS base URL for Outlook/Gmail-safe PNG social icons served
+ * from public/social-icons/ (inline SVGs and data: URIs are stripped by Gmail/Outlook).
+ */
+const SOCIAL_ICON_BASE = 'https://sig.the-lal.net/social-icons';
+
+/**
  * Escapes HTML special characters to prevent XSS injection and malformed markup
  * when compiling user-supplied text into raw HTML table cells. Apostrophes are
  * intentionally left as-is because every attribute emitted below is double-quoted.
@@ -251,35 +257,55 @@ export function compileSignatureHtml(data: SignatureData, blockImages = false): 
     );
   }
 
-  // Build text-based pill badges for social links (immune to external icon blocking).
+  // Build pill badges for social links with first-party hosted PNG icons plus
+  // text labels and alt/aria-label fallbacks for blocked-image clients and screen readers.
   // Rendered as table cells with bgcolor padding because Outlook's Word engine
   // ignores border-radius and padding on inline-block anchors.
-  const socialBadges: { href: string; label: string; bg: string }[] = [];
+  const socialBadges: { href: string; label: string; bg: string; icon: string }[] = [];
   if (data.linkedinUrl.trim()) {
-    socialBadges.push({ href: normalizeUrl(data.linkedinUrl), label: 'LinkedIn', bg: accent });
+    socialBadges.push({
+      href: normalizeUrl(data.linkedinUrl),
+      label: 'LinkedIn',
+      bg: accent,
+      icon: `${SOCIAL_ICON_BASE}/linkedin.png`,
+    });
   }
   if (data.githubUrl.trim()) {
-    socialBadges.push({ href: normalizeUrl(data.githubUrl), label: 'GitHub', bg: '#1e293b' });
+    socialBadges.push({
+      href: normalizeUrl(data.githubUrl),
+      label: 'GitHub',
+      bg: '#1e293b',
+      icon: `${SOCIAL_ICON_BASE}/github.png`,
+    });
   }
   if (data.xUrl.trim()) {
-    socialBadges.push({ href: normalizeUrl(data.xUrl), label: 'X', bg: '#0f172a' });
+    socialBadges.push({
+      href: normalizeUrl(data.xUrl),
+      label: 'X',
+      bg: '#0f172a',
+      icon: `${SOCIAL_ICON_BASE}/x.png`,
+    });
   }
   const blueskyHref = normalizeBlueskyUrl(data.blueskyUrl ?? '');
   if (blueskyHref) {
-    socialBadges.push({ href: blueskyHref, label: 'Bluesky', bg: '#0070e0' });
+    socialBadges.push({
+      href: blueskyHref,
+      label: 'Bluesky',
+      bg: '#0070e0',
+      icon: `${SOCIAL_ICON_BASE}/bluesky.png`,
+    });
   }
 
   const socialHtml =
     socialBadges.length > 0
       ? `<tr><td style="padding-top:8px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr>${socialBadges
-          .map(
-            (b) =>
-              `<td bgcolor="${b.bg}" style="background-color:${b.bg};padding:3px 8px;font-family:${font};font-size:11px;font-weight:700;line-height:14px;"><a href="${esc(
-                b.href
-              )}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;text-decoration:none;font-family:${font};font-size:11px;font-weight:700;">${
-                b.label
-              }</a></td>`
-          )
+          .map((b) => {
+            const href = esc(b.href);
+            if (blockImages) {
+              return `<td bgcolor="${b.bg}" style="background-color:${b.bg};padding:4px 8px;border-radius:3px;font-family:${font};font-size:11px;font-weight:700;line-height:14px;"><a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${b.label} profile" title="${b.label}" style="color:#ffffff;text-decoration:none;font-family:${font};font-size:11px;font-weight:700;">${b.label}</a></td>`;
+            }
+            return `<td bgcolor="${b.bg}" style="background-color:${b.bg};padding:4px 8px;border-radius:3px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr><td valign="middle" style="vertical-align:middle;padding-right:5px;"><a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${b.label} profile" title="${b.label}" style="text-decoration:none;color:#ffffff;"><img src="${b.icon}" alt="${b.label}" width="12" height="12" style="display:block;width:12px;height:12px;border:0;color:#ffffff;font-family:${font};font-size:10px;line-height:12px;" /></a></td><td valign="middle" style="vertical-align:middle;font-family:${font};font-size:11px;font-weight:700;line-height:14px;"><a href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${b.label} profile" title="${b.label}" style="color:#ffffff;text-decoration:none;font-family:${font};font-size:11px;font-weight:700;">${b.label}</a></td></tr></table></td>`;
+          })
           .join('<td width="6" style="font-size:1px;line-height:1px;">&nbsp;</td>')}</tr></table></td></tr>`
       : '';
 
@@ -327,7 +353,7 @@ export function compileSignatureHtml(data: SignatureData, blockImages = false): 
   if (data.layout === 'classic-left' && hasAvatar) {
     mainBody = `
       <tr>
-        <td valign="top" style="padding-right:16px;border-right:2px solid ${accent};">
+        <td valign="middle" style="vertical-align:middle;padding-right:16px;border-right:2px solid ${accent};">
           ${avatarImgHtml}
         </td>
         <td valign="top" style="padding-left:16px;">
